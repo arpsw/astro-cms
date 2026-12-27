@@ -2,7 +2,8 @@ name: release
 
 # Publishes @arpsw/astro-cms to the public npm registry when a v* tag is pushed.
 #   git tag v0.1.0 && git push origin v0.1.0
-# Requires an NPM_TOKEN repo secret (npm automation token with publish rights).
+# Authenticates with npm trusted publishing (OIDC), so there is no token to rotate.
+# The trusted publisher on npmjs.com is tied to this repo and this filename.
 on:
   push:
     tags:
@@ -13,17 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # npm trusted publishing
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24 # trusted publishing needs npm >= 11.5.1
           registry-url: https://registry.npmjs.org
           scope: '@arpsw'
 
       - run: npm ci
       - run: npm run build
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

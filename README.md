@@ -442,8 +442,8 @@ npm link @arpsw/astro-cms
 ## Publishing
 
 Tag a release; CI (`.github/workflows/release.yml`) builds and publishes to the
-**public npm registry** (per `publishConfig`), using the repo's `NPM_TOKEN`
-secret. Publishing is tag-driven and CI-only: don't run `npm publish` locally.
+**public npm registry** (per `publishConfig`), using npm trusted publishing
+(OIDC, no token). Publishing is tag-driven and CI-only: don't run `npm publish` locally.
 
 ```bash
 npm version minor        # or patch/major — bumps package.json + creates the tag
