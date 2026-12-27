@@ -100,6 +100,53 @@ if (redirect) return Astro.redirect(redirect.to, redirect.code);
 lookup → the nav menu fetch → the edge `Cache-Control` headers. The route stays
 ~15 lines; the package owns the plumbing, the site owns the design.
 
+### Blocks that fetch their own data
+
+A block that calls the CMS itself (a post list, a webform) and falls back to an
+empty state on failure has a caching trap: headers are already streamed when the
+block renders, so the empty state gets cached at the edge like a healthy page.
+Define a loader, preload it in the route, and read the same result in the block.
+Results are memoized per request, so the CMS is called once.
+
+```ts
+// src/lib/block-loaders.ts
+import { defineBlockLoader, listPosts, type Post } from '@arpsw/astro-cms/runtime';
+
+export const postsLoader = defineBlockLoader({
+  type: 'posts_list', // the CMS block type
+  load: async (data: { limit?: number }, { locale }): Promise<Post[]> =>
+    (await listPosts(locale, data.limit ?? 12)).data,
+  fallback: () => [],
+});
+```
+
+```astro
+---
+// src/pages/[...slug].astro, after resolveRequest()
+if (resolved?.type === 'page') {
+  const ctx = { locale, url: Astro.url, request: Astro.request };
+  if (!(await preloadBlocks(resolved.data.blocks, [postsLoader], ctx))) {
+    applyCacheHeaders(Astro.response.headers, 'error');
+  }
+}
+---
+```
+
+```astro
+---
+// the block component
+const { data: posts } = await postsLoader(data, {
+  locale,
+  url: Astro.url,
+  request: Astro.request,
+});
+---
+```
+
+Pass the block's `data` unchanged and the same `locale` in both places, or the
+block fetches again. Let transient errors throw from `load`; for outcomes that
+are fine to cache, such as `CmsNotFoundError`, catch them and return a value.
+
 ### Optional: `<CmsBlock>`
 
 For sites whose blocks share a uniform prop signature, a generic dispatcher

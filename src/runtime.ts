@@ -158,6 +158,7 @@ export function applyCacheHeaders(headers: Headers, policy: CachePolicy): void {
 }
 
 export { config } from './config';
+export * from './block-loaders';
 export * from './client';
 export * from './i18n';
 export * from './media';

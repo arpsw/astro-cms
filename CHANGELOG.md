@@ -4,6 +4,20 @@ All notable changes to `@arpsw/astro-cms` are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-27
+
+### Added
+
+- **Block data loaders (`defineBlockLoader()`, `preloadBlocks()`).** A block that
+  fetches its own data and swallows a failure could get its empty state cached at
+  the edge, because headers are already streamed when a block renders. Loaders run
+  in the route's frontmatter, report failures so the route can apply the `error`
+  cache policy, and are memoized per request so the block reuses the result.
+
+### Changed
+
+- Releases are published with npm trusted publishing instead of a stored token.
+
 ## [0.21.0] - 2026-11-15
 
 ### Added
